@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Picture Cross",
+  "description": "Solve picture logic puzzles: use the number clues to fill the grid and reveal a hidden drawing. Free Picture Cross nonograms in your browser.",
+  "about": "Picture Cross is a collection of nonograms, the logic puzzles also known as paint by numbers or griddlers. Each puzzle is a grid of empty squares with numbers beside every row and above every column. Those numbers tell you the lengths of the blocks of filled squares in that line, in order. Fill the right squares and a little picture appears, then takes on its colours.\n\nA clue of 3 1 means a block of three filled squares, at least one empty square, and then a single filled square. By comparing rows and columns you can work out, step by step, which squares must be filled and which must stay empty. Mark the empty ones with a cross to keep track of your reasoning. No guessing is needed in the hand-drawn pictures.\n\nStart with the small five-by-five pictures to learn the logic, move on to the ten-by-ten drawings, and challenge yourself with endless fifteen-by-fifteen mosaics. Completed lines fade their clues so you can see your progress at a glance.",
+  "howToPlay": "Tap a square to fill it, or switch to Cross to mark squares that must stay empty. Drag across a row or column to fill several squares at once. Every row and column must match its clue numbers. When all clues are satisfied, the picture is revealed.",
+  "controls": [
+    {
+      "input": "Tap / Drag",
+      "action": "Fill or cross squares"
+    },
+    {
+      "input": "Right click",
+      "action": "Use the other tool"
+    },
+    {
+      "input": "Arrow keys + Space / X",
+      "action": "Fill or cross with the keyboard"
+    },
+    {
+      "input": "T · Z",
+      "action": "Switch tool · Undo"
+    }
+  ],
+  "tips": [
+    "Start with big clues: a 4 in a row of 5 always fills the middle three squares.",
+    "A clue of 0 means the whole line is empty: cross it out at once.",
+    "Crosses are as useful as fills: they split lines into smaller pieces.",
+    "Thick lines every five squares help you count."
+  ],
+  "faq": [
+    {
+      "question": "Is Picture Cross free to play?",
+      "answer": "Yes. Picture Cross is free and runs in your browser with no download or account."
+    },
+    {
+      "question": "What do the numbers mean?",
+      "answer": "Each number is a block of consecutive filled squares in that row or column, listed in order. Blocks are separated by at least one empty square."
+    },
+    {
+      "question": "Is my progress saved?",
+      "answer": "Yes. Solved puzzles are remembered in your browser, and the game continues from the next unsolved picture."
+    }
+  ],
+  "category": "Puzzle",
+  "tags": [
+    "nonogram",
+    "picture cross",
+    "logic puzzle",
+    "griddlers",
+    "paint by numbers"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
