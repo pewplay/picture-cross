@@ -1,36 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#efe6d2">
   <title>Picture Cross</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #efe6d2; --accent: #e2603c; --icon-bg: rgba(0,0,0,.08); --icon-fg: #333; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Picture Cross game area"></canvas>
+  <!-- Original PewPlay mark: a red heart revealed on graph paper, crosses beside it. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-pic" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#fbf8f0"/>
+        <g stroke="rgba(80,140,200,.35)" stroke-width="1">
+          <path d="M20 0v100M40 0v100M60 0v100M80 0v100M0 20h100M0 40h100M0 60h100M0 80h100"/>
+        </g>
+        <g fill="#e2453c">
+          <rect x="32" y="22" width="13" height="13"/><rect x="55" y="22" width="13" height="13"/>
+          <rect x="22" y="35" width="56" height="13"/>
+          <rect x="22" y="48" width="56" height="13"/>
+          <rect x="32" y="61" width="36" height="13"/>
+          <rect x="44" y="74" width="12" height="12"/>
+        </g>
+        <g stroke="#c84632" stroke-width="3" stroke-linecap="round">
+          <path d="M8 8l8 8M16 8l-8 8M84 84l8 8M92 84l-8 8"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" tabindex="0" role="img" aria-label="Picture Cross grid. Number clues beside each row and above each column say how long the blocks of filled squares are. Tap or drag to fill squares, use Cross to mark squares that stay empty, arrow keys move the cursor, Space fills and X crosses."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="hud" class="hidden">
+      <span id="hud-pack" class="chip">● Small · puzzle 1</span>
+      <span id="hud-time" class="chip">0:00</span>
+      <span id="hud-lines" class="chip">0/10 lines</span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <p id="msg" class="hidden" role="status"></p>
+
+    <div id="actions" class="hidden">
+      <button id="btn-fill" class="act-btn tool" type="button" aria-pressed="true"><span class="swatch fill-swatch" aria-hidden="true"></span>Fill</button>
+      <button id="btn-cross" class="act-btn tool" type="button" aria-pressed="false"><span class="swatch cross-swatch" aria-hidden="true">✕</span>Cross</button>
+      <button id="btn-undo" class="act-btn" type="button">↩ Undo</button>
+      <button id="btn-hint" class="act-btn primary" type="button">★ Hint</button>
+    </div>
+    <p id="keys-hint" class="hidden">Drag to paint a row or column · Right click = other tool · Arrows + Space/X · T tool · H hint · Z undo · Esc pause</p>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-pic"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Picture Cross</h1>
+            <p class="pp-start-lead">The numbers say how long each block of filled squares is. Work out every square by logic — <strong>no guessing</strong> — and a hidden picture appears.</p>
+          </div>
+        </header>
+
+        <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue game</button>
+
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fbf8f0"/><g stroke="rgba(80,140,200,.3)"><path d="M55 10v70M65 10v70M75 10v70M85 10v70M95 10v70M105 10v70M50 20h60M50 30h60M50 40h60M50 50h60M50 60h60M50 70h60"/></g><g fill="#e2453c"><rect x="66" y="21" width="8" height="8"/><rect x="86" y="21" width="8" height="8"/><rect x="56" y="31" width="48" height="8"/><rect x="56" y="41" width="48" height="8"/><rect x="66" y="51" width="28" height="8"/><rect x="76" y="61" width="8" height="8"/></g><g stroke="#c84632" stroke-width="2" stroke-linecap="round"><path d="M56 21l8 8M64 21l-8 8M96 61l8 8M104 61l-8 8"/></g></svg>
+            <h2 class="pp-mode-title">● Small 5×5</h2>
+            <p class="pp-mode-text">Eight quick pictures to learn the logic. <span id="badge-0"></span></p>
+            <button id="btn-pack-0" class="pp-btn primary" type="button">Play Small</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fbf8f0"/><g stroke="rgba(80,140,200,.3)"><path d="M60 5v80M68 5v80M76 5v80M84 5v80M92 5v80M100 5v80M52 13h56M52 21h56M52 29h56M52 37h56M52 45h56M52 53h56M52 61h56M52 69h56M52 77h56"/></g><g fill="#e9b824"><rect x="73" y="6" width="14" height="7"/><rect x="77" y="14" width="6" height="7"/><rect x="69" y="22" width="22" height="7"/><rect x="53" y="30" width="54" height="7"/><rect x="57" y="38" width="46" height="7"/><rect x="65" y="46" width="30" height="7"/><rect x="61" y="54" width="14" height="7"/><rect x="85" y="54" width="14" height="7"/><rect x="57" y="62" width="10" height="7"/><rect x="93" y="62" width="10" height="7"/></g></svg>
+            <h2 class="pp-mode-title">■ Medium 10×10</h2>
+            <p class="pp-mode-text">Twelve bigger drawings, still pure logic. <span id="badge-1"></span></p>
+            <button id="btn-pack-1" class="pp-btn primary" type="button">Play Medium</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fbf8f0"/><g fill="#2f6db5"><rect x="58" y="13" width="12" height="12"/><rect x="82" y="13" width="12" height="12"/><rect x="70" y="25" width="20" height="12"/><rect x="46" y="37" width="68" height="12"/><rect x="58" y="49" width="44" height="12"/><rect x="70" y="61" width="20" height="12"/></g><g stroke="rgba(80,140,200,.3)"><path d="M46 13v60M58 13v60M70 13v60M82 13v60M94 13v60M106 13v60M114 13v60M46 25h68M46 37h68M46 49h68M46 61h68M46 73h68"/></g></svg>
+            <h2 class="pp-mode-title">▲ Large 15×15</h2>
+            <p class="pp-mode-text">Endless mosaics, generated to stay logic-solvable. <span id="badge-2"></span></p>
+            <button id="btn-pack-2" class="pp-btn primary" type="button">Play Large</button>
+          </article>
+        </div>
+
+        <button id="btn-picker" class="pp-btn" type="button">Choose a picture ✓</button>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="picker" class="pp-overlay hidden">
+      <div class="pp-panel picker-panel" role="dialog" aria-labelledby="picker-title">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-pic"/></svg>
+          <div class="pp-eyebrow">Picture Cross</div>
+          <h1 id="picker-title" class="pp-title">Choose a picture</h1>
+        </div>
+        <p class="pp-text">Names appear once you solve a picture. Large mosaics are endless — use Play Large for the next one.</p>
+        <div id="picker-list"></div>
+        <div class="pp-actions">
+          <button id="picker-close" class="pp-btn primary" type="button">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-pic"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Picture Cross</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="ov-stats" class="ov-stats"></div>
+        <div class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Restart puzzle</button>
+          <button id="ov-menu" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Tap a square to fill it, or switch to Cross to mark squares that must stay empty. Drag across a row or column to fill several squares at once. Every row and column must match its clue numbers. When all clues are satisfied, the picture is revealed.", "controls": [{"input": "Tap / Drag", "action": "Fill or cross squares"}, {"input": "Right click", "action": "Use the other tool"}, {"input": "Arrow keys + Space / X", "action": "Fill or cross with the keyboard"}, {"input": "T · Z", "action": "Switch tool · Undo"}], "tips": ["Start with big clues: a 4 in a row of 5 always fills the middle three squares.", "A clue of 0 means the whole line is empty: cross it out at once.", "Crosses are as useful as fills: they split lines into smaller pieces.", "Thick lines every five squares help you count."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
   <script src="pictures.js"></script>
   <script src="game.js"></script>
 </body>
