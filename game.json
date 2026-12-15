@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Picture Cross",
   "description": "Solve picture logic puzzles: use the number clues to fill the grid and reveal a hidden drawing. Free Picture Cross nonograms in your browser.",
-  "about": "Picture Cross is a collection of nonograms, the logic puzzles also known as paint by numbers or griddlers. Each puzzle is a grid of empty squares with numbers beside every row and above every column. Those numbers tell you the lengths of the blocks of filled squares in that line, in order. Fill the right squares and a little picture appears, then takes on its colours.\n\nA clue of 3 1 means a block of three filled squares, at least one empty square, and then a single filled square. By comparing rows and columns you can work out, step by step, which squares must be filled and which must stay empty. Mark the empty ones with a cross to keep track of your reasoning. No guessing is needed in the hand-drawn pictures.\n\nStart with the small five-by-five pictures to learn the logic, move on to the ten-by-ten drawings, and challenge yourself with endless fifteen-by-fifteen mosaics. Completed lines fade their clues so you can see your progress at a glance.",
-  "howToPlay": "Tap a square to fill it, or switch to Cross to mark squares that must stay empty. Drag across a row or column to fill several squares at once. Every row and column must match its clue numbers. When all clues are satisfied, the picture is revealed.",
+  "about": "Picture Cross is a collection of nonograms, the logic puzzles also known as paint by numbers or griddlers. Each puzzle is a grid of empty squares with numbers beside every row and above every column. Those numbers tell you the lengths of the blocks of filled squares in that line, in order. Fill the right squares and a little picture appears, then takes on its colours.\n\nA clue of 3 1 means a block of three filled squares, at least one empty square, and then a single filled square. By comparing rows and columns you can work out, step by step, which squares must be filled and which must stay empty. Mark the empty ones with a cross to keep track of your reasoning. No guessing is needed: every picture, mosaics included, can be finished by row-and-column logic alone, and each one has exactly one solution.\n\nStart with the small five-by-five pictures to learn the logic, move on to the ten-by-ten drawings, and challenge yourself with endless fifteen-by-fifteen mosaics. Completed lines fade their clues so you can see your progress at a glance.\n\nStuck? The Hint button works out a square that the clues force, and tells you which row or column forces it. Your half-finished picture is saved too, so you can continue it later.",
+  "howToPlay": "Tap a square to fill it, or switch to Cross to mark squares that must stay empty. Drag across a row or column to fill several squares at once. Every row and column must match its clue numbers. When all clues are satisfied, the picture is revealed in colour.",
   "controls": [
     {
       "input": "Tap / Drag",
@@ -18,15 +18,20 @@
       "action": "Fill or cross with the keyboard"
     },
     {
-      "input": "T · Z",
-      "action": "Switch tool · Undo"
+      "input": "T · H · Z",
+      "action": "Switch tool · Hint · Undo"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
     }
   ],
   "tips": [
     "Start with big clues: a 4 in a row of 5 always fills the middle three squares.",
     "A clue of 0 means the whole line is empty: cross it out at once.",
     "Crosses are as useful as fills: they split lines into smaller pieces.",
-    "Thick lines every five squares help you count."
+    "Thick lines every five squares help you count.",
+    "Stuck? Hint shows a square the clues force, and which line forces it."
   ],
   "faq": [
     {
@@ -39,7 +44,11 @@
     },
     {
       "question": "Is my progress saved?",
-      "answer": "Yes. Solved puzzles are remembered in your browser, and the game continues from the next unsolved picture."
+      "answer": "Yes. Solved puzzles, best times and your half-finished picture are remembered in your browser, and the game continues from the next unsolved picture."
+    },
+    {
+      "question": "Do I ever have to guess?",
+      "answer": "No. Every picture in Picture Cross, including the endless fifteen-by-fifteen mosaics, has exactly one solution and can be finished by row-and-column logic alone. The Hint button shows a forced square if you get stuck."
     }
   ],
   "category": "Puzzle",
@@ -53,11 +62,11 @@
   "author": "PewPlay",
   "playMode": "SinglePlayer",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
