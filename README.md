@@ -6,7 +6,7 @@ Solve picture logic puzzles: use the number clues to fill the grid and reveal a 
 
 ## How to play
 
-Tap a square to fill it, or switch to Cross to mark squares that must stay empty. Drag across a row or column to fill several squares at once. Every row and column must match its clue numbers. When all clues are satisfied, the picture is revealed in colour.
+Tap a square to fill it, or switch to Cross with the buttons under the paper to mark squares that must stay empty. Drag across a row or column to fill several squares at once. The big counter at the top shows how many lines already match their clues. When every clue is satisfied, the picture is revealed in colour. The red button at the top right switches to fullscreen.
 
 | Input | Action |
 |---|---|
@@ -15,6 +15,7 @@ Tap a square to fill it, or switch to Cross to mark squares that must stay empty
 | Arrow keys + Space / X | Fill or cross with the keyboard |
 | T · H · Z | Switch tool · Hint · Undo |
 | Esc / P | Pause |
+| Red button (top right) | Fullscreen on/off |
 
 ## Run it locally
 
