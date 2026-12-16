@@ -20,13 +20,16 @@
 //  cursore tastiera visibile, pausa vera e automatica, record
 //  segnalato (prima record:false sempre), aria-live.
 //  Niente piu' kit.js/art.js: disegno e suoni WebAudio qui dentro.
+  //  Rifacimento profondo 16/12/2026: zero barre, modalità alto
+  //  sinistra, linee/tempo grandi alto centro con barra progresso,
+  //  fullscreen rosso anche in menu, menu/pausa carta su legno.
 // ================================================================
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('game'), ctx = canvas.getContext('2d');
   var startEl = $('start'), overlayEl = $('overlay'), pickerEl = $('picker'),
-      hudEl = $('hud'), cornerEl = $('corner'), actionsEl = $('actions'),
+      hudModeEl = $('hud-mode'), scoreEl = $('scoreboard'), actionsEl = $('actions'),
       keysHint = $('keys-hint'), msgEl = $('msg'), srEl = $('sr-status');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -266,9 +269,12 @@
     msgTimer = window.setTimeout(function () { msgEl.className = 'hidden'; }, 3000);
   }
   function updateHud() {
-    $('hud-pack').textContent = PACKS[pack].mark + ' ' + PACKS[pack].label + ' · puzzle ' + (puzzleIdx + 1);
-    $('hud-time').textContent = fmt(timeSec);
-    $('hud-lines').textContent = linesDone() + '/' + (2 * N) + ' lines ✓';
+    var done = linesDone();
+    $('hud-mode-name').textContent = PACKS[pack].mark + ' ' + PACKS[pack].label + ' ' + N + '×' + N;
+    $('hud-mode-sub').textContent = 'Puzzle ' + (puzzleIdx + 1) + (hints ? ' · ★ ' + hints + (hints === 1 ? ' hint' : ' hints') : '');
+    $('sb-lines').textContent = done + '/' + (2 * N);
+    $('sb-time').textContent = fmt(timeSec);
+    $('sb-progress-fill').style.width = (2 * N ? Math.round(done / (2 * N) * 100) : 0) + '%';
     $('btn-fill').setAttribute('aria-pressed', tool === 1 ? 'true' : 'false');
     $('btn-cross').setAttribute('aria-pressed', tool === 2 ? 'true' : 'false');
     $('btn-undo').disabled = !history.length;
@@ -277,8 +283,8 @@
     screen = s;
     var inGame = s !== 'start';
     startEl.classList.toggle('hidden', inGame);
-    hudEl.classList.toggle('hidden', !inGame);
-    cornerEl.classList.toggle('hidden', !inGame);
+    hudModeEl.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
     actionsEl.classList.toggle('hidden', !inGame);
     keysHint.classList.toggle('hidden', !inGame);
     overlayEl.classList.toggle('hidden', !(s === 'pause' || s === 'over'));
@@ -439,10 +445,11 @@
   function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
   function layout() {
     var W = geo.W, H = geo.H;
-    var top = 64, bottom = 96;
+    var top = H <= 520 ? 86 : (W <= 640 ? 158 : 126);
+    var bottom = H <= 520 ? 68 : 104;
     var maxR = Math.max.apply(null, rowClues.map(function (c) { return c.length; }));
     var maxC = Math.max.apply(null, colClues.map(function (c) { return c.length; }));
-    var availW = W - 24, availH = H - top - bottom;
+    var availW = W - 32, availH = H - top - bottom;
     var cell = Math.floor(Math.min(availW / (N + maxR * 0.62 + 0.5), availH / (N + maxC * 0.62 + 0.5), 78));
     cell = Math.max(cell, 10);
     var cw = cell * 0.62;
@@ -485,12 +492,12 @@
     // foglio di carta millimetrata
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
-    ctx.fillStyle = dark ? '#232733' : '#fbf8f0';
+    ctx.fillStyle = dark ? '#2b241c' : '#fbf8f0';
     rr(px, py, pw, ph, 8); ctx.fill();
     ctx.restore();
     ctx.save();
     rr(px, py, pw, ph, 8); ctx.clip();
-    ctx.strokeStyle = dark ? 'rgba(120,160,230,.10)' : 'rgba(80,140,200,.13)';
+    ctx.strokeStyle = dark ? 'rgba(226,180,120,.10)' : 'rgba(80,140,200,.13)';
     ctx.lineWidth = 1; ctx.beginPath();
     for (var lx = px + 6; lx < px + pw; lx += cell / 2) { ctx.moveTo(lx, py); ctx.lineTo(lx, py + ph); }
     for (var ly = py + 6; ly < py + ph; ly += cell / 2) { ctx.moveTo(px, ly); ctx.lineTo(px + pw, ly); }
@@ -507,12 +514,20 @@
       else ctx.fillRect(gx + badLine.i * cell, py, cell, ph);
     }
     ctx.restore();
+    // nastro adesivo agli angoli del foglio
+    ctx.save();
+    ctx.fillStyle = dark ? 'rgba(233,184,36,.28)' : 'rgba(233,184,36,.45)';
+    [[px + 6, py - 7, -0.5], [px + pw - 62, py - 7, 0.5]].forEach(function (t) {
+      ctx.save(); ctx.translate(t[0] + 28, t[1] + 9); ctx.rotate(t[2]);
+      ctx.fillRect(-28, -9, 56, 18); ctx.restore();
+    });
+    ctx.restore();
     // indizi
     var fs = Math.max(9, Math.min(cw * 0.88, 17));
     ctx.font = '800 ' + fs + 'px system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var clueCol = dark ? '#e8e4da' : '#2b2b33';
-    var clueDone = dark ? 'rgba(200,205,220,.28)' : 'rgba(60,60,70,.30)';
+    var clueCol = dark ? '#f2ead8' : '#2b2b33';
+    var clueDone = dark ? 'rgba(216,196,162,.30)' : 'rgba(60,60,70,.30)';
     for (var y = 0; y < N; y++) {
       var rd = rowDone(y), rc = rowClues[y];
       ctx.fillStyle = rd ? clueDone : clueCol;
@@ -533,10 +548,17 @@
       var v = cells[cy][cx], X = gx + cx * cell, Y = gy + cy * cell;
       if (v === 1) {
         var k2 = reveal ? Math.max(0, Math.min(1, solvedAnim * 2.2 - (cx + cy) * 0.05)) : 0;
-        ctx.fillStyle = reveal && k2 > 0 ? ink : (dark ? '#e8e4da' : '#2b2b33');
+        ctx.fillStyle = reveal && k2 > 0 ? ink : (dark ? '#f2ead8' : '#2b2b33');
         if (reveal && k2 > 0 && k2 < 1) ctx.globalAlpha = 0.35 + 0.65 * k2;
         ctx.fillRect(X + 1.5, Y + 1.5, cell - 3, cell - 3);
         ctx.globalAlpha = 1;
+        if (cell >= 18) { // riflesso d'inchiostro, come in copertina
+          ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = Math.max(1, cell * 0.045);
+          ctx.beginPath();
+          ctx.moveTo(X + cell * 0.18, Y + cell * 0.82);
+          ctx.lineTo(X + cell * 0.82, Y + cell * 0.18);
+          ctx.stroke();
+        }
       } else if (v === 2 && !reveal) {
         ctx.strokeStyle = dark ? 'rgba(255,140,110,.85)' : 'rgba(200,70,50,.75)';
         ctx.lineWidth = Math.max(1.4, cell * 0.07);
@@ -551,8 +573,8 @@
     // griglia, ogni 5 una linea marcata
     for (var gk = 0; gk <= N; gk++) {
       ctx.strokeStyle = gk % 5 === 0
-        ? (dark ? 'rgba(232,228,218,.7)' : 'rgba(40,40,50,.75)')
-        : (dark ? 'rgba(232,228,218,.20)' : 'rgba(40,40,50,.22)');
+        ? (dark ? 'rgba(242,234,216,.7)' : 'rgba(40,40,50,.75)')
+        : (dark ? 'rgba(242,234,216,.20)' : 'rgba(40,40,50,.22)');
       ctx.lineWidth = gk % 5 === 0 ? 2 : 1;
       ctx.beginPath();
       ctx.moveTo(gx + gk * cell, gy); ctx.lineTo(gx + gk * cell, gy + gw);
@@ -716,6 +738,7 @@
 
   document.addEventListener('keydown', function (e) {
     var tag = document.activeElement && document.activeElement.tagName;
+    if (e.key === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
     if (e.key === 'Escape' || e.code === 'KeyP') {
       if (!pickerEl.classList.contains('hidden')) { pickerEl.classList.add('hidden'); return; }
       if (screen === 'play') { pauseGame(); e.preventDefault(); }
@@ -753,6 +776,34 @@
     else if (e.code === 'KeyZ') doUndo();
     else if (e.code === 'KeyM') $('btn-sound').click();
   });
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+    canvas.focus({ preventScroll: true });
+  });
+  btnFs.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && screen === 'play' && !solvedAnim) pauseGame();
   });
