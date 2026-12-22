@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Picture Cross",
-  "description": "Solve picture logic puzzles: use the number clues to fill the grid and reveal a hidden drawing. Free Picture Cross nonograms in your browser.",
+  "seoTitle": "Picture Cross: Free Nonogram Puzzles Online",
+  "description": "Picture Cross is a free nonogram game in your browser: use row and column number clues to fill the grid and reveal a hidden picture.",
   "about": "Picture Cross is a collection of nonograms, the logic puzzles also known as paint by numbers or griddlers. Each puzzle is a grid of empty squares with numbers beside every row and above every column. Those numbers tell you the lengths of the blocks of filled squares in that line, in order. Fill the right squares and a little picture appears, then takes on its colours.\n\nA clue of 3 1 means a block of three filled squares, at least one empty square, and then a single filled square. By comparing rows and columns you can work out, step by step, which squares must be filled and which must stay empty. Mark the empty ones with a cross to keep track of your reasoning. No guessing is needed: every picture, mosaics included, can be finished by row-and-column logic alone, and each one has exactly one solution.\n\nStart with the small five-by-five pictures to learn the logic, move on to the ten-by-ten drawings, and challenge yourself with endless fifteen-by-fifteen mosaics. Completed lines fade their clues so you can see your progress at a glance.\n\nStuck? The Hint button works out a square that the clues force, and tells you which row or column forces it. Your half-finished picture is saved too, so you can continue it later.",
-  "howToPlay": "Tap a square to fill it, or switch to Cross with the buttons under the paper to mark squares that must stay empty. Drag across a row or column to fill several squares at once. The big counter at the top shows how many lines already match their clues. When every clue is satisfied, the picture is revealed in colour. The red button at the top right switches to fullscreen.",
+  "howToPlay": "Picture Cross is a nonogram puzzle where you fill the correct squares to reveal a hidden picture. Numbers beside each row and above each column give the lengths of the filled blocks in that line, in order, with at least one empty square between blocks. Tap a square to fill it, or switch to Cross to mark squares that must stay empty. Drag along a row or column to mark several at once.\n\nA puzzle is solved when every clue is satisfied, and the picture appears in colour. No guessing is needed, and each puzzle has exactly one solution. Start with five-by-five pictures, move to ten-by-ten drawings, then try endless fifteen-by-fifteen mosaics. The Hint button shows a forced square, and your progress is saved.",
   "controls": [
     {
       "input": "Tap / Drag",
@@ -38,6 +39,14 @@
     "Stuck? Hint shows a square the clues force, and which line forces it."
   ],
   "faq": [
+    {
+      "question": "How do you play Picture Cross?",
+      "answer": "Read the row and column clues, fill the squares that must belong to a block, and cross out the ones that cannot. Compare both directions until the picture is complete."
+    },
+    {
+      "question": "What puzzle sizes are in Picture Cross?",
+      "answer": "There are small five-by-five pictures, ten-by-ten drawings and endless fifteen-by-fifteen mosaics. The small ones are a good place to learn the logic."
+    },
     {
       "question": "Is Picture Cross free to play?",
       "answer": "Yes. Picture Cross is free and runs in your browser with no download or account."
